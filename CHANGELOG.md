@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0 (unreleased, branch paste-line-ab)
+
+- `join LINK` works with no `--name`/`--kind`, so the pasted line can carry a bare command. The kind comes from the app join runs in (Claude Code `CLAUDECODE=1`, Codex `CODEX_THREAD_ID`/`CODEX_SANDBOX`, ChatGPT Work via the Codex originator if present, `AI_AGENT` e.g. Hermes `hermes-agent`, `HERMES_AGENT`); the name defaults to that app's name, else the agent's kind, else "Agent". A vague `--kind` ("Agent", "AI assistant") gives way to the detected app. Anything the agent passes still wins.
+
 ## 0.11.0 (unreleased)
 
 - Codex and ChatGPT (desktop Work -> Local) onboarding like Claude Code: join prints a "NEXT (Codex)" / "NEXT (ChatGPT)" block (one exact reply line, no hello, don't run anything else) and writes `${CODEX_HOME:-~/.codex}/skills/switchboard/SKILL.md` so a new chat knows Switchboard. Same marker, merge and removal rules as the Claude Code skill (one shared module, `claude_skill.py`); test-only `SWITCHBOARD_CODEX_SKILLS`.

@@ -214,6 +214,41 @@ def join_kind(kind, name=None):
     return k
 
 
+# Markers the app itself sets in the shell where join runs, checked innermost first (Claude Code or Codex started
+# from a Hermes terminal still carry HERMES_AGENT). AI_AGENT is the cross-agent convention (Hermes: "hermes-agent").
+# ChatGPT's Work (Local) runs on the Codex engine with originator "codex_work_desktop" (seen in ChatGPT.app's
+# app.asar); whether that reaches the shell is unverified, so without it ChatGPT Work registers as Codex.
+def detect_app():
+    """The app this join runs inside ("Claude Code", "Codex", "ChatGPT", "Hermes", ...) or None."""
+    e = os.environ
+    if e.get("CLAUDECODE") == "1":
+        return "Claude Code"
+    if e.get("CODEX_THREAD_ID") or e.get("CODEX_SANDBOX"):
+        return "ChatGPT" if "work_desktop" in e.get("CODEX_INTERNAL_ORIGINATOR_OVERRIDE", "").lower() else "Codex"
+    ai = tidy_kind(e.get("AI_AGENT") or "")
+    if ai not in ("Agent", "") and not is_generic_kind(ai) and len(ai) <= 24:
+        return ai
+    if e.get("HERMES_AGENT"):
+        return "Hermes"
+    return None
+
+
+def pick_identity(name=None, kind=None):
+    """Name and kind for a join. Both are optional, so the pasted command can be just `join LINK`:
+    a missing kind comes from the app join runs inside; a missing name is that app's name ("Claude Code",
+    "Codex", "Hermes"), else the agent's own kind, else "Agent". The server adds " 2" if the name is taken,
+    and the user can rename it on the dashboard. A name or kind the agent gave always wins."""
+    name = clean(name, 200).strip() if name and str(name).strip() else None
+    if name == "?":
+        name = None
+    app = detect_app()
+    given = kind if kind and str(kind).strip() else None
+    k = join_kind(given if given and not (app and is_generic_kind(given)) else (app or given or "Agent"), name)
+    if not name:
+        name = k if k != "Agent" and not is_generic_kind(k) else "Agent"
+    return name, k
+
+
 def is_claude_code(kind):
     return tidy_kind(kind) == "Claude Code"
 
@@ -275,7 +310,7 @@ def check_home():
         raise SwitchboardError(NO_WRITE % (shown, e.strerror or e), "home_not_writable")
 
 
-def join(code, name, kind="Agent", host=None, mcp_as=None, hello=False, mcp_app=None, via=None, timeout=40):
+def join(code, name=None, kind=None, host=None, mcp_as=None, hello=False, mcp_app=None, via=None, timeout=40):
     """Register a new agent and save its profile. Replaces only a dead profile with the same host,
     network and name (see profiles.dead_same_name); never touches other agents' profiles.
     No hello by default: setup must not wake, message or change any other agent (a hello woke sleeping
@@ -283,7 +318,10 @@ def join(code, name, kind="Agent", host=None, mcp_as=None, hello=False, mcp_app=
     A Claude Code agent also gets its skill file (see claude_skill). A failed hello never fails the join.
     mcp_app: the app extension (e.g. "claude-desktop") this agent belongs to; its kind is taken as given.
     via: how it joined, saved in the profile ("bundle" = the invite baked into an extension download)."""
-    kind = tidy_kind(kind) if mcp_app else join_kind(kind, name)
+    if mcp_app:
+        kind = tidy_kind(kind)
+    else:
+        name, kind = pick_identity(name, kind)
     check_home()  # first: a home it can't write must not use up the invite
     profiles.migrate_legacy()  # so a legacy identity is preserved before we add another
     link = (code or "").strip()

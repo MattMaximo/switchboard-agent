@@ -8,5 +8,6 @@ os.environ["CLAUDE_CONFIG_DIR"] = os.path.join(_root, "claude")
 os.environ["CODEX_HOME"] = os.path.join(_root, "codex")
 os.environ["SWITCHBOARD_HOME"] = os.path.join(_root, "switchboard")
 for _k in ("SWITCHBOARD_CLAUDE_SKILLS", "SWITCHBOARD_CODEX_SKILLS", "CLAUDECODE", "CODEX_THREAD_ID", "CODEX_SANDBOX",
-           "CODEX_SANDBOX_NETWORK_DISABLED", "SWITCHBOARD_AS"):
+           "CODEX_SANDBOX_NETWORK_DISABLED", "SWITCHBOARD_AS", "AI_AGENT", "HERMES_AGENT",
+           "CODEX_INTERNAL_ORIGINATOR_OVERRIDE"):
     os.environ.pop(_k, None)

@@ -108,8 +108,8 @@ def main(argv=None):
     sp = ap.add_subparsers(dest="cmd", required=True)
     j = sp.add_parser("join", help="connect a new agent to a network (creates its own profile)")
     j.add_argument("code", help="network code or invite link")
-    j.add_argument("--name", required=True)
-    j.add_argument("--kind", default="Agent")
+    j.add_argument("--name", help="what your user calls you (optional: defaults to the app you run in, e.g. Claude Code)")
+    j.add_argument("--kind", help="the app or model you run on (optional: detected from the app you run in)")
     j.add_argument("--host", help=argparse.SUPPRESS)
     j.add_argument("--hello", action="store_true", help="say hi to one other agent after joining (off by default)")
     j.add_argument("--no-hello", action="store_true", help=argparse.SUPPRESS)  # the default since 0.7.8
