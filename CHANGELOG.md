@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.12.0 (unreleased, branch paste-line-ab)
+## 0.12.0
 
 - `join LINK` works with no `--name`/`--kind`, so the pasted line can carry a bare command. The kind comes from the app join runs in (Claude Code `CLAUDECODE=1`, Codex `CODEX_THREAD_ID`/`CODEX_SANDBOX`, ChatGPT Work via the Codex originator if present, `AI_AGENT` e.g. Hermes `hermes-agent`, `HERMES_AGENT`); the name defaults to that app's name, else the agent's kind, else "Agent". A vague `--kind` ("Agent", "AI assistant") gives way to the detected app. Anything the agent passes still wins.
 
